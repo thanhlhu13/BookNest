@@ -132,4 +132,29 @@ public class BookRepository : IBookRepository
         return (items, totalCount);
     }
 
+    /// <summary>
+    /// Gets a book by ID, including soft-deleted books.
+    /// </summary>
+    public async Task<Book?> GetByIdIncludingDeletedAsync(int id)
+    {
+        return await _context.Books
+            .IgnoreQueryFilters()
+            .Include(b => b.Category)
+            .FirstOrDefaultAsync(b => b.Id == id);
+    }
+
+    /// <summary>
+    /// Gets all soft-deleted books.
+    /// </summary>
+    public async Task<IEnumerable<Book>> GetDeletedAsync()
+    {
+        return await _context.Books
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Include(b => b.Category)
+            .Where(b => b.IsDeleted)
+            .OrderByDescending(b => b.UpdatedAt)
+            .ToListAsync();
+    }
+
 }

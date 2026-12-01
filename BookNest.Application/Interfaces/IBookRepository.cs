@@ -28,4 +28,14 @@ public interface IBookRepository
     /// </summary>
     Task<(IEnumerable<Book> Items, int TotalCount)> GetPagedAsync(
         BookQueryDto query);
+
+    /// <summary>
+    /// Gets a book by ID, including soft-deleted books.
+    /// </summary>
+    Task<Book?> GetByIdIncludingDeletedAsync(int id);
+
+    /// <summary>
+    /// Gets all soft-deleted books.
+    /// </summary>
+    Task<IEnumerable<Book>> GetDeletedAsync();
 }

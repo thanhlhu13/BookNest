@@ -42,12 +42,18 @@ public class BookController : Controller
         return View(result);
     }
 
-    public async Task<IActionResult> Details(int id)
+    /// <summary>
+    /// Displays the details of a book, including soft-deleted books.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, string? returnUrl)
     {
-        var book = await _bookService.GetByIdAsync(id);
+        var book = await _bookService.GetByIdIncludingDeletedAsync(id);
 
         if (book is null)
             return NotFound();
+
+        ViewBag.ReturnUrl = returnUrl;
 
         return View(book);
     }
@@ -166,6 +172,16 @@ public class BookController : Controller
     UpdateBookDto dto,
     IFormFile? CoverImage)
     {
+        // Get the current book and preserve its existing cover image URL.
+        var existingBook = await _bookService.GetByIdAsync(id);
+
+        if (existingBook is null)
+        {
+            return NotFound();
+        }
+
+        var oldCoverImageUrl = existingBook.CoverImageUrl;
+
         // Validate uploaded cover image.
         if (CoverImage is not null)
         {
@@ -201,16 +217,6 @@ public class BookController : Controller
             await LoadCategoriesAsync(dto.CategoryId);
             return View(dto);
         }
-
-        // Get the current book and preserve its existing cover image URL.
-        var existingBook = await _bookService.GetByIdAsync(id);
-
-        if (existingBook is null)
-        {
-            return NotFound();
-        }
-
-        var oldCoverImageUrl = existingBook.CoverImageUrl;
 
         // Upload the new cover image if provided.
         if (CoverImage is not null)
@@ -276,4 +282,37 @@ public class BookController : Controller
             "Name",
             selectedCategoryId);
     }
+
+    /// <summary>
+    /// Displays the list of soft-deleted books.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Deleted()
+    {
+        var books = await _bookService.GetDeletedAsync();
+
+        return View(books);
+    }
+
+    /// <summary>
+    /// Restores a soft-deleted book.
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Restore(int id)
+    {
+        var result = await _bookService.RestoreAsync(id);
+
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.Message;
+            return RedirectToAction(nameof(Deleted));
+        }
+
+        TempData["SuccessMessage"] = result.Message;
+
+        return RedirectToAction(nameof(Deleted));
+    }
+
+
 }

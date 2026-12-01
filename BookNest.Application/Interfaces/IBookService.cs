@@ -23,4 +23,19 @@ public interface IBookService
     /// Retrieves books with search, filtering, sorting, and pagination.
     /// </summary>
     Task<PagedResultDto<BookDto>> GetPagedAsync(BookQueryDto query);
+
+    /// <summary>
+    /// Gets a book by ID, including soft-deleted books.
+    /// </summary>
+    Task<BookDto?> GetByIdIncludingDeletedAsync(int id);
+
+    /// <summary>
+    /// Restores a soft-deleted book.
+    /// </summary>
+    Task<(bool Success, string Message)> RestoreAsync(int id);
+
+    /// <summary>
+    /// Gets all soft-deleted books.
+    /// </summary>
+    Task<IEnumerable<BookDto>> GetDeletedAsync();
 }

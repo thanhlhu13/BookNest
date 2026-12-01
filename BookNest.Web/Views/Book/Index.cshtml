@@ -173,6 +173,7 @@
                                 <td class="text-end text-nowrap">
                                     <a asp-action="Details"
                                        asp-route-id="@book.Id"
+                                       asp-route-returnUrl="@Url.Action("Index", "Book")"
                                        class="btn btn-sm btn-outline-info">
                                         Details
                                     </a>

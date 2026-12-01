@@ -52,5 +52,11 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
             .WithMany()
             .HasForeignKey(b => b.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(b => b.IsDeleted)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.HasQueryFilter(b => !b.IsDeleted);
     }
 }

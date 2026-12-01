@@ -132,7 +132,10 @@ public class BookService : IBookService
         if (book is null)
             return (false, "Book not found.");
 
-        _repository.Delete(book);
+        book.IsDeleted = true;
+        book.UpdatedAt = DateTime.UtcNow;
+
+        _repository.Update(book);
         await _repository.SaveChangesAsync();
 
         return (true, "Book deleted successfully.");
@@ -154,7 +157,8 @@ public class BookService : IBookService
             CategoryName = book.Category.Name,
             IsActive = book.IsActive,
             CreatedAt = book.CreatedAt,
-            UpdatedAt = book.UpdatedAt
+            UpdatedAt = book.UpdatedAt,
+            IsDeleted = book.IsDeleted
         };
     }
 
@@ -199,6 +203,48 @@ public class BookService : IBookService
             PageSize = query.PageSize,
             TotalCount = totalCount
         };
+    }
+
+    /// <summary>
+    /// Gets a book by ID, including soft-deleted books.
+    /// </summary>
+    public async Task<BookDto?> GetByIdIncludingDeletedAsync(int id)
+    {
+        var book = await _repository.GetByIdIncludingDeletedAsync(id);
+
+        return book is null ? null : MapToDto(book);
+    }
+
+    /// <summary>
+    /// Restores a soft-deleted book.
+    /// </summary>
+    public async Task<(bool Success, string Message)> RestoreAsync(int id)
+    {
+        var book = await _repository.GetByIdIncludingDeletedAsync(id);
+
+        if (book is null)
+            return (false, "Book not found.");
+
+        if (!book.IsDeleted)
+            return (false, "Book is not deleted.");
+
+        book.IsDeleted = false;
+        book.UpdatedAt = DateTime.UtcNow;
+
+        _repository.Update(book);
+        await _repository.SaveChangesAsync();
+
+        return (true, "Book restored successfully.");
+    }
+
+    /// <summary>
+    /// Gets all soft-deleted books.
+    /// </summary>
+    public async Task<IEnumerable<BookDto>> GetDeletedAsync()
+    {
+        var books = await _repository.GetDeletedAsync();
+
+        return books.Select(MapToDto);
     }
 
 }

@@ -32,4 +32,9 @@ public class Book
 
     // Navigation property
     public Category Category { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets whether the book has been soft deleted.
+    /// </summary>
+    public bool IsDeleted { get; set; } = false;
 }
