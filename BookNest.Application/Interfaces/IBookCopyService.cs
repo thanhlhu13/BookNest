@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.BookCopy;
+﻿using BookNest.Application.DTOs.BookCopy;
 
 namespace BookNest.Application.Interfaces;
 
@@ -14,12 +13,9 @@ public interface IBookCopyService
 
     Task<IEnumerable<BookCopyDto>> GetByBookIdAsync(int bookId);
 
-    Task<(bool Success, string Message)> CreateAsync(
-        CreateBookCopyDto dto);
+    Task<(bool Success, string Message)> CreateAsync(CreateBookCopyDto dto);
 
-    Task<(bool Success, string Message)> UpdateAsync(
-        int id,
-        UpdateBookCopyDto dto);
+    Task<(bool Success, string Message)> UpdateAsync(int id, UpdateBookCopyDto dto);
 
     Task<(bool Success, string Message)> DeleteAsync(int id);
 }

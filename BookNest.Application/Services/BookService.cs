@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.Book;
+﻿using BookNest.Application.DTOs.Book;
 using BookNest.Application.DTOs.Common;
 using BookNest.Application.Interfaces;
 using BookNest.Domain.Entities;
@@ -14,9 +13,7 @@ public class BookService : IBookService
     private readonly IBookRepository _repository;
     private readonly ICategoryRepository _categoryRepository;
 
-    public BookService(
-        IBookRepository repository,
-        ICategoryRepository categoryRepository)
+    public BookService(IBookRepository repository, ICategoryRepository categoryRepository)
     {
         _repository = repository;
         _categoryRepository = categoryRepository;
@@ -36,8 +33,7 @@ public class BookService : IBookService
         return books.Select(MapToDto);
     }
 
-    public async Task<(bool Success, string Message)> CreateAsync(
-        CreateBookDto dto)
+    public async Task<(bool Success, string Message)> CreateAsync(CreateBookDto dto)
     {
         var title = NormalizeText(dto.Title);
         var isbn = NormalizeText(dto.ISBN);
@@ -67,7 +63,7 @@ public class BookService : IBookService
             CoverImageUrl = dto.CoverImageUrl,
             CategoryId = dto.CategoryId,
             IsActive = true,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
         };
 
         await _repository.AddAsync(book);
@@ -76,9 +72,7 @@ public class BookService : IBookService
         return (true, "Book created successfully.");
     }
 
-    public async Task<(bool Success, string Message)> UpdateAsync(
-        int id,
-        UpdateBookDto dto)
+    public async Task<(bool Success, string Message)> UpdateAsync(int id, UpdateBookDto dto)
     {
         var book = await _repository.GetByIdAsync(id);
 
@@ -158,7 +152,7 @@ public class BookService : IBookService
             IsActive = book.IsActive,
             CreatedAt = book.CreatedAt,
             UpdatedAt = book.UpdatedAt,
-            IsDeleted = book.IsDeleted
+            IsDeleted = book.IsDeleted,
         };
     }
 
@@ -166,19 +160,16 @@ public class BookService : IBookService
     {
         return string.Join(
             " ",
-            (value ?? string.Empty)
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            (value ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        );
     }
 
     private static string? NormalizeOptionalText(string? value)
     {
         var normalized = value?.Trim();
 
-        return string.IsNullOrWhiteSpace(normalized)
-            ? null
-            : normalized;
+        return string.IsNullOrWhiteSpace(normalized) ? null : normalized;
     }
-
 
     /// <summary>
     /// Retrieves books with search, filtering, sorting, and pagination.
@@ -201,7 +192,7 @@ public class BookService : IBookService
             Items = bookDtos,
             PageNumber = query.PageNumber,
             PageSize = query.PageSize,
-            TotalCount = totalCount
+            TotalCount = totalCount,
         };
     }
 
@@ -246,5 +237,4 @@ public class BookService : IBookService
 
         return books.Select(MapToDto);
     }
-
 }

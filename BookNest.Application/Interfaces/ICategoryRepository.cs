@@ -1,5 +1,4 @@
-﻿
-using BookNest.Domain.Entities;
+﻿using BookNest.Domain.Entities;
 
 namespace BookNest.Application.Interfaces;
 

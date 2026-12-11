@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.Book;
+﻿using BookNest.Application.DTOs.Book;
 using BookNest.Application.Interfaces;
 using BookNest.Domain.Entities;
 using BookNest.Infrastructure.Persistence;
@@ -21,15 +20,13 @@ public class BookRepository : IBookRepository
 
     public async Task<Book?> GetByIdAsync(int id)
     {
-        return await _context.Books
-            .Include(b => b.Category)
-            .FirstOrDefaultAsync(b => b.Id == id);
+        return await _context.Books.Include(b => b.Category).FirstOrDefaultAsync(b => b.Id == id);
     }
 
     public async Task<IEnumerable<Book>> GetAllAsync()
     {
-        return await _context.Books
-            .AsNoTracking()
+        return await _context
+            .Books.AsNoTracking()
             .Include(b => b.Category)
             .OrderBy(b => b.Title)
             .ToListAsync();
@@ -50,15 +47,13 @@ public class BookRepository : IBookRepository
         _context.Books.Remove(book);
     }
 
-    public async Task<bool> ExistsByISBNAsync(
-        string isbn,
-        int? excludeId = null)
+    public async Task<bool> ExistsByISBNAsync(string isbn, int? excludeId = null)
     {
         var normalizedIsbn = isbn.Trim();
 
         return await _context.Books.AnyAsync(b =>
-            b.ISBN == normalizedIsbn &&
-            (!excludeId.HasValue || b.Id != excludeId.Value));
+            b.ISBN == normalizedIsbn && (!excludeId.HasValue || b.Id != excludeId.Value)
+        );
     }
 
     public async Task SaveChangesAsync()
@@ -66,17 +61,12 @@ public class BookRepository : IBookRepository
         await _context.SaveChangesAsync();
     }
 
-
     /// <summary>
     /// Retrieves books using search, filtering, sorting, and pagination.
     /// </summary>
-    public async Task<(IEnumerable<Book> Items, int TotalCount)> GetPagedAsync(
-        BookQueryDto query)
+    public async Task<(IEnumerable<Book> Items, int TotalCount)> GetPagedAsync(BookQueryDto query)
     {
-        var booksQuery = _context.Books
-            .AsNoTracking()
-            .Include(b => b.Category)
-            .AsQueryable();
+        var booksQuery = _context.Books.AsNoTracking().Include(b => b.Category).AsQueryable();
 
         // Search by book title or ISBN.
         if (!string.IsNullOrWhiteSpace(query.SearchTerm))
@@ -84,22 +74,20 @@ public class BookRepository : IBookRepository
             var searchTerm = query.SearchTerm.Trim();
 
             booksQuery = booksQuery.Where(b =>
-                b.Title.Contains(searchTerm) ||
-                b.ISBN.Contains(searchTerm));
+                b.Title.Contains(searchTerm) || b.ISBN.Contains(searchTerm)
+            );
         }
 
         // Filter by category.
         if (query.CategoryId.HasValue)
         {
-            booksQuery = booksQuery.Where(b =>
-                b.CategoryId == query.CategoryId.Value);
+            booksQuery = booksQuery.Where(b => b.CategoryId == query.CategoryId.Value);
         }
 
         // Filter by active status.
         if (query.IsActive.HasValue)
         {
-            booksQuery = booksQuery.Where(b =>
-                b.IsActive == query.IsActive.Value);
+            booksQuery = booksQuery.Where(b => b.IsActive == query.IsActive.Value);
         }
 
         // Count records before pagination.
@@ -117,17 +105,14 @@ public class BookRepository : IBookRepository
             ("createdat", "desc") => booksQuery.OrderByDescending(b => b.CreatedAt),
             ("publisheddate", "asc") => booksQuery.OrderBy(b => b.PublishedDate),
             ("publisheddate", "desc") => booksQuery.OrderByDescending(b => b.PublishedDate),
-            _ => booksQuery.OrderBy(b => b.Title)
+            _ => booksQuery.OrderBy(b => b.Title),
         };
 
         // Pagination.
         var pageNumber = Math.Max(1, query.PageNumber);
         var pageSize = Math.Clamp(query.PageSize, 1, 100);
 
-        var items = await booksQuery
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync();
+        var items = await booksQuery.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
 
         return (items, totalCount);
     }
@@ -137,8 +122,8 @@ public class BookRepository : IBookRepository
     /// </summary>
     public async Task<Book?> GetByIdIncludingDeletedAsync(int id)
     {
-        return await _context.Books
-            .IgnoreQueryFilters()
+        return await _context
+            .Books.IgnoreQueryFilters()
             .Include(b => b.Category)
             .FirstOrDefaultAsync(b => b.Id == id);
     }
@@ -148,13 +133,12 @@ public class BookRepository : IBookRepository
     /// </summary>
     public async Task<IEnumerable<Book>> GetDeletedAsync()
     {
-        return await _context.Books
-            .IgnoreQueryFilters()
+        return await _context
+            .Books.IgnoreQueryFilters()
             .AsNoTracking()
             .Include(b => b.Category)
             .Where(b => b.IsDeleted)
             .OrderByDescending(b => b.UpdatedAt)
             .ToListAsync();
     }
-
 }

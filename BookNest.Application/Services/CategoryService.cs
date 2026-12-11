@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.Category;
+﻿using BookNest.Application.DTOs.Category;
 using BookNest.Application.Interfaces;
 using BookNest.Domain.Entities;
 
@@ -31,8 +30,7 @@ public class CategoryService : ICategoryService
         return categories.Select(MapToDto);
     }
 
-    public async Task<(bool Success, string Message)> CreateAsync(
-        CreateCategoryDto dto)
+    public async Task<(bool Success, string Message)> CreateAsync(CreateCategoryDto dto)
     {
         var name = NormalizeName(dto.Name);
 
@@ -47,7 +45,7 @@ public class CategoryService : ICategoryService
             Name = name,
             Description = NormalizeDescription(dto.Description),
             IsActive = true,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
         };
 
         await _repository.AddAsync(category);
@@ -56,9 +54,7 @@ public class CategoryService : ICategoryService
         return (true, "Category created successfully.");
     }
 
-    public async Task<(bool Success, string Message)> UpdateAsync(
-        int id,
-        UpdateCategoryDto dto)
+    public async Task<(bool Success, string Message)> UpdateAsync(int id, UpdateCategoryDto dto)
     {
         var category = await _repository.GetByIdAsync(id);
 
@@ -109,7 +105,7 @@ public class CategoryService : ICategoryService
             Description = category.Description,
             IsActive = category.IsActive,
             CreatedAt = category.CreatedAt,
-            UpdatedAt = category.UpdatedAt
+            UpdatedAt = category.UpdatedAt,
         };
     }
 
@@ -120,8 +116,8 @@ public class CategoryService : ICategoryService
     {
         return string.Join(
             " ",
-            (name ?? string.Empty)
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            (name ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        );
     }
 
     /// <summary>

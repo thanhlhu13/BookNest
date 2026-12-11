@@ -1,0 +1,175 @@
+﻿
+@using BookNest.Application.DTOs.Common
+@using BookNest.Application.DTOs.Rental
+@using BookNest.Domain.Enums
+@model PagedResultDto<RentalDto>
+
+@{
+    ViewData["Title"] = "Rental Management";
+    var query = ViewBag.Query as RentalQueryDto;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Rental Management</h2>
+            <p class="text-muted mb-0">Manage customer rental requests.</p>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] is not null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] is not null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Search customer</label>
+                    <input name="SearchTerm"
+                           value="@query?.SearchTerm"
+                           class="form-control"
+                           placeholder="Name or email..." />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="Status" class="form-select">
+                        <option value="">All statuses</option>
+                        @foreach (var status in Enum.GetValues<RentalStatus>())
+                        {
+                            <option value="@((int)status)"
+                                    selected="@(query?.Status == status)">
+                                @status
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Delivery method</label>
+                    <select name="DeliveryMethod" class="form-select">
+                        <option value="">All methods</option>
+                        @foreach (var method in Enum.GetValues<RentalDeliveryMethod>())
+                        {
+                            <option value="@((int)method)"
+                                    selected="@(query?.DeliveryMethod == method)">
+                                @method
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Filter
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Items.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Rental ID</th>
+                        <th>Customer</th>
+                        <th>Requested At</th>
+                        <th>Delivery</th>
+                        <th>Status</th>
+                        <th>Books</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rental in Model.Items)
+                    {
+                        <tr>
+                            <td>#@rental.Id</td>
+                            <td>
+                                @rental.CustomerName
+                                <div class="small text-muted">@rental.CustomerEmail</div>
+                            </td>
+                            <td>
+                                @rental.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                            <td>@rental.DeliveryMethod</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @rental.Status
+                                </span>
+                            </td>
+                            <td>
+                                @(rental.RequestItems?.Sum(x => x.Quantity) ?? 0)
+                            </td>
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@rental.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <span class="text-muted">
+                Page @Model.PageNumber of @Model.TotalPages
+                | Total: @Model.TotalCount requests
+            </span>
+
+            <div class="btn-group">
+                @if (Model.HasPreviousPage)
+                {
+                    <a asp-action="Index"
+                       asp-route-PageNumber="@(Model.PageNumber - 1)"
+                       asp-route-SearchTerm="@query?.SearchTerm"
+                       asp-route-Status="@query?.Status"
+                       asp-route-DeliveryMethod="@query?.DeliveryMethod"
+                       class="btn btn-outline-primary">
+                        Previous
+                    </a>
+                }
+
+                @if (Model.HasNextPage)
+                {
+                    <a asp-action="Index"
+                       asp-route-PageNumber="@(Model.PageNumber + 1)"
+                       asp-route-SearchTerm="@query?.SearchTerm"
+                       asp-route-Status="@query?.Status"
+                       asp-route-DeliveryMethod="@query?.DeliveryMethod"
+                       class="btn btn-outline-primary">
+                        Next
+                    </a>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            No rental requests found.
+        </div>
+    }
+</div>

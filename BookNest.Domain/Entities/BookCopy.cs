@@ -1,5 +1,4 @@
-﻿
-using BookNest.Domain.Enums;
+﻿using BookNest.Domain.Enums;
 
 namespace BookNest.Domain.Entities;
 

@@ -1,5 +1,4 @@
-﻿
-namespace BookNest.Application.DTOs.Category;
+﻿namespace BookNest.Application.DTOs.Category;
 
 /// <summary>
 /// Represents category information returned to the presentation layer.

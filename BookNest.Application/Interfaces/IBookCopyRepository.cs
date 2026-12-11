@@ -1,5 +1,5 @@
-﻿
-using BookNest.Domain.Entities;
+﻿using BookNest.Domain.Entities;
+using BookNest.Domain.Enums;
 
 namespace BookNest.Application.Interfaces;
 
@@ -20,9 +20,12 @@ public interface IBookCopyRepository
 
     void Delete(BookCopy bookCopy);
 
-    Task<bool> ExistsByCopyCodeAsync(
-        string copyCode,
-        int? excludeId = null);
+    Task<bool> ExistsByCopyCodeAsync(string copyCode, int? excludeId = null);
 
     Task SaveChangesAsync();
+
+    /// <summary>
+    /// Gets available copies of a specific book.
+    /// </summary>
+    Task<List<BookCopy>> GetAvailableCopiesAsync(int bookId, int quantity);
 }

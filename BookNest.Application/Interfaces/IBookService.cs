@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.Book;
+﻿using BookNest.Application.DTOs.Book;
 using BookNest.Application.DTOs.Common;
 
 namespace BookNest.Application.Interfaces;

@@ -1,14 +1,27 @@
 
+using BookNest.Application;
 using BookNest.Infrastructure;
 using BookNest.Infrastructure.Identity;
 using BookNest.Infrastructure.Persistence;
+using BookNest.Web;
 using Microsoft.AspNetCore.Identity;
-using BookNest.Application;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.Localization;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// Configure localization.
+builder.Services.AddLocalization(options =>
+{
+    options.ResourcesPath = "Resources";
+});
+
+// Add MVC with View and Data Annotation localization.
+builder.Services
+    .AddControllersWithViews()
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization();
 
 // Register Application services.
 builder.Services.AddApplication();
@@ -17,7 +30,6 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // Register ASP.NET Core Identity.
-
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
@@ -54,8 +66,33 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
+// Configure supported cultures.
+var supportedCultures = new[]
+{
+    new CultureInfo("en-US"),
+    new CultureInfo("vi-VN")
+};
+
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new RequestCulture("en-US");
+
+    options.SupportedCultures = supportedCultures;
+    options.SupportedUICultures = supportedCultures;
+
+    options.RequestCultureProviders =
+    [
+        new CookieRequestCultureProvider(),
+        new QueryStringRequestCultureProvider(),
+        new AcceptLanguageHeaderRequestCultureProvider()
+    ];
+});
 
 var app = builder.Build();
+var localizer = app.Services
+    .GetRequiredService<IStringLocalizer<SharedResource>>();
+
+Console.WriteLine($"English: {localizer["Home"]}");
 
 // Seed default application roles.
 await RoleSeeder.SeedRolesAsync(app.Services);
@@ -75,10 +112,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// Authenticate the current user.
-app.UseAuthentication();
+// Apply request localization before authentication and authorization.
+app.UseRequestLocalization();
 
-// Authorize the current user.
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

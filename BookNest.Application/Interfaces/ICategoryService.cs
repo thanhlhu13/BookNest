@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.Category;
+﻿using BookNest.Application.DTOs.Category;
 
 namespace BookNest.Application.Interfaces;
 
@@ -21,15 +20,12 @@ public interface ICategoryService
     /// <summary>
     /// Creates a new category.
     /// </summary>
-    Task<(bool Success, string Message)> CreateAsync(
-        CreateCategoryDto dto);
+    Task<(bool Success, string Message)> CreateAsync(CreateCategoryDto dto);
 
     /// <summary>
     /// Updates an existing category.
     /// </summary>
-    Task<(bool Success, string Message)> UpdateAsync(
-        int id,
-        UpdateCategoryDto dto);
+    Task<(bool Success, string Message)> UpdateAsync(int id, UpdateCategoryDto dto);
 
     /// <summary>
     /// Deletes a category.

@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.Interfaces;
+﻿using BookNest.Application.Interfaces;
 using BookNest.Application.Services;
 using BookNest.Infrastructure.Persistence;
 using BookNest.Infrastructure.Repositories;
@@ -20,17 +19,19 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration
+    )
     {
         // Register database context.
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer(
-                configuration.GetConnectionString("DefaultConnection")));
+            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"))
+        );
 
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IBookRepository, BookRepository>();
         services.AddScoped<IBookCopyRepository, BookCopyRepository>();
         services.AddScoped<IFileStorageService, FileStorageService>();
+        services.AddScoped<IRentalRepository, RentalRepository>();
 
         return services;
     }

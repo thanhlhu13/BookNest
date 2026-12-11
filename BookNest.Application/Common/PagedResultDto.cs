@@ -1,5 +1,4 @@
-﻿
-namespace BookNest.Application.DTOs.Common;
+﻿namespace BookNest.Application.DTOs.Common;
 
 /// <summary>
 /// Represents a paginated result.
@@ -14,8 +13,7 @@ public class PagedResultDto<T>
 
     public int TotalCount { get; set; }
 
-    public int TotalPages =>
-        (int)Math.Ceiling((double)TotalCount / PageSize);
+    public int TotalPages => (int)Math.Ceiling((double)TotalCount / PageSize);
 
     public bool HasPreviousPage => PageNumber > 1;
 

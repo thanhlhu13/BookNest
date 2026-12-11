@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.Book;
+﻿using BookNest.Application.DTOs.Book;
 using BookNest.Application.Interfaces;
 using BookNest.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
@@ -21,7 +20,8 @@ public class BookController : Controller
     public BookController(
         IBookService bookService,
         ICategoryService categoryService,
-        IFileStorageService fileStorageService)
+        IFileStorageService fileStorageService
+    )
     {
         _bookService = bookService;
         _categoryService = categoryService;
@@ -70,37 +70,31 @@ public class BookController : Controller
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        CreateBookDto dto,
-        IFormFile? CoverImage)
+    public async Task<IActionResult> Create(CreateBookDto dto, IFormFile? CoverImage)
     {
         // Validate uploaded cover image.
         if (CoverImage is not null)
         {
             var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
 
-            var fileExtension = Path.GetExtension(CoverImage.FileName)
-                .ToLowerInvariant();
+            var fileExtension = Path.GetExtension(CoverImage.FileName).ToLowerInvariant();
 
             if (!allowedExtensions.Contains(fileExtension))
             {
                 ModelState.AddModelError(
                     "CoverImage",
-                    "Only JPG, JPEG, PNG, and WEBP images are allowed.");
+                    "Only JPG, JPEG, PNG, and WEBP images are allowed."
+                );
             }
 
             if (CoverImage.Length > 5 * 1024 * 1024)
             {
-                ModelState.AddModelError(
-                    "CoverImage",
-                    "Image size must not exceed 5 MB.");
+                ModelState.AddModelError("CoverImage", "Image size must not exceed 5 MB.");
             }
 
             if (CoverImage.Length == 0)
             {
-                ModelState.AddModelError(
-                    "CoverImage",
-                    "The uploaded image is empty.");
+                ModelState.AddModelError("CoverImage", "The uploaded image is empty.");
             }
         }
 
@@ -118,7 +112,8 @@ public class BookController : Controller
             dto.CoverImageUrl = await _fileStorageService.UploadImageAsync(
                 stream,
                 CoverImage.FileName,
-                CoverImage.ContentType);
+                CoverImage.ContentType
+            );
         }
 
         var result = await _bookService.CreateAsync(dto);
@@ -157,7 +152,7 @@ public class BookController : Controller
             PublishedDate = book.PublishedDate,
             Language = book.Language,
             CategoryId = book.CategoryId,
-            IsActive = book.IsActive
+            IsActive = book.IsActive,
         };
 
         await LoadCategoriesAsync(dto.CategoryId);
@@ -167,10 +162,7 @@ public class BookController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(
-    int id,
-    UpdateBookDto dto,
-    IFormFile? CoverImage)
+    public async Task<IActionResult> Edit(int id, UpdateBookDto dto, IFormFile? CoverImage)
     {
         // Get the current book and preserve its existing cover image URL.
         var existingBook = await _bookService.GetByIdAsync(id);
@@ -187,28 +179,24 @@ public class BookController : Controller
         {
             var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
 
-            var fileExtension = Path.GetExtension(CoverImage.FileName)
-                .ToLowerInvariant();
+            var fileExtension = Path.GetExtension(CoverImage.FileName).ToLowerInvariant();
 
             if (!allowedExtensions.Contains(fileExtension))
             {
                 ModelState.AddModelError(
                     nameof(CoverImage),
-                    "Only JPG, JPEG, PNG, and WEBP images are allowed.");
+                    "Only JPG, JPEG, PNG, and WEBP images are allowed."
+                );
             }
 
             if (CoverImage.Length > 5 * 1024 * 1024)
             {
-                ModelState.AddModelError(
-                    nameof(CoverImage),
-                    "Image size must not exceed 5 MB.");
+                ModelState.AddModelError(nameof(CoverImage), "Image size must not exceed 5 MB.");
             }
 
             if (CoverImage.Length == 0)
             {
-                ModelState.AddModelError(
-                    nameof(CoverImage),
-                    "The uploaded image is empty.");
+                ModelState.AddModelError(nameof(CoverImage), "The uploaded image is empty.");
             }
         }
 
@@ -226,7 +214,8 @@ public class BookController : Controller
             dto.CoverImageUrl = await _fileStorageService.UploadImageAsync(
                 stream,
                 CoverImage.FileName,
-                CoverImage.ContentType);
+                CoverImage.ContentType
+            );
         }
 
         var result = await _bookService.UpdateAsync(id, dto);
@@ -234,8 +223,7 @@ public class BookController : Controller
         if (!result.Success)
         {
             // Delete the newly uploaded image if book update fails.
-            if (CoverImage is not null &&
-                !string.IsNullOrWhiteSpace(dto.CoverImageUrl))
+            if (CoverImage is not null && !string.IsNullOrWhiteSpace(dto.CoverImageUrl))
             {
                 await _fileStorageService.DeleteAsync(dto.CoverImageUrl);
             }
@@ -247,8 +235,7 @@ public class BookController : Controller
         }
 
         // Delete the old cover image after successful update.
-        if (CoverImage is not null &&
-            !string.IsNullOrWhiteSpace(oldCoverImageUrl))
+        if (CoverImage is not null && !string.IsNullOrWhiteSpace(oldCoverImageUrl))
         {
             await _fileStorageService.DeleteAsync(oldCoverImageUrl);
         }
@@ -263,8 +250,7 @@ public class BookController : Controller
     {
         var result = await _bookService.DeleteAsync(id);
 
-        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] =
-            result.Message;
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
 
         return RedirectToAction(nameof(Index));
     }
@@ -280,7 +266,8 @@ public class BookController : Controller
             categories.Where(c => c.IsActive),
             "Id",
             "Name",
-            selectedCategoryId);
+            selectedCategoryId
+        );
     }
 
     /// <summary>
@@ -313,6 +300,4 @@ public class BookController : Controller
 
         return RedirectToAction(nameof(Deleted));
     }
-
-
 }

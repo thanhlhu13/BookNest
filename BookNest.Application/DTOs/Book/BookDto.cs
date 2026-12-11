@@ -1,5 +1,4 @@
-﻿
-namespace BookNest.Application.DTOs.Book;
+﻿namespace BookNest.Application.DTOs.Book;
 
 /// <summary>
 /// Represents book information returned to the presentation layer.

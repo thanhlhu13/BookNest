@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.Category;
+﻿using BookNest.Application.DTOs.Category;
 using BookNest.Application.Interfaces;
 using BookNest.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
@@ -90,7 +89,7 @@ public class CategoryController : Controller
         {
             Name = category.Name,
             Description = category.Description,
-            IsActive = category.IsActive
+            IsActive = category.IsActive,
         };
 
         return View(dto);
@@ -128,8 +127,7 @@ public class CategoryController : Controller
     {
         var result = await _categoryService.DeleteAsync(id);
 
-        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] =
-            result.Message;
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
 
         return RedirectToAction(nameof(Index));
     }

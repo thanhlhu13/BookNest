@@ -1,5 +1,4 @@
-﻿
-namespace BookNest.Domain.Entities;
+﻿namespace BookNest.Domain.Entities;
 
 /// <summary>
 /// Represents a book category.

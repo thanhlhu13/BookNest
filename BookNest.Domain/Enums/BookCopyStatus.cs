@@ -1,5 +1,4 @@
-﻿
-namespace BookNest.Domain.Enums;
+﻿namespace BookNest.Domain.Enums;
 
 /// <summary>
 /// Defines the availability and condition statuses of a book copy.
@@ -10,5 +9,5 @@ public enum BookCopyStatus
     Rented = 2,
     Reserved = 3,
     Damaged = 4,
-    Lost = 5
+    Lost = 5,
 }

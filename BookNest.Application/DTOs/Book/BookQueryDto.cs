@@ -1,5 +1,4 @@
-﻿
-namespace BookNest.Application.DTOs.Book;
+﻿namespace BookNest.Application.DTOs.Book;
 
 /// <summary>
 /// Contains search, filter, sorting, and pagination parameters for books.

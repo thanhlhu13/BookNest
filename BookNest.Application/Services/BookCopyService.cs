@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.BookCopy;
+﻿using BookNest.Application.DTOs.BookCopy;
 using BookNest.Application.Interfaces;
 using BookNest.Domain.Entities;
 using BookNest.Domain.Enums;
@@ -14,9 +13,7 @@ public class BookCopyService : IBookCopyService
     private readonly IBookCopyRepository _bookCopyRepository;
     private readonly IBookRepository _bookRepository;
 
-    public BookCopyService(
-        IBookCopyRepository bookCopyRepository,
-        IBookRepository bookRepository)
+    public BookCopyService(IBookCopyRepository bookCopyRepository, IBookRepository bookRepository)
     {
         _bookCopyRepository = bookCopyRepository;
         _bookRepository = bookRepository;
@@ -43,8 +40,7 @@ public class BookCopyService : IBookCopyService
         return bookCopies.Select(MapToDto);
     }
 
-    public async Task<(bool Success, string Message)> CreateAsync(
-        CreateBookCopyDto dto)
+    public async Task<(bool Success, string Message)> CreateAsync(CreateBookCopyDto dto)
     {
         var copyCode = NormalizeText(dto.CopyCode);
 
@@ -67,7 +63,7 @@ public class BookCopyService : IBookCopyService
             BookId = dto.BookId,
             CopyCode = copyCode,
             Status = BookCopyStatus.Available,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
         };
 
         await _bookCopyRepository.AddAsync(bookCopy);
@@ -76,9 +72,7 @@ public class BookCopyService : IBookCopyService
         return (true, "Book copy created successfully.");
     }
 
-    public async Task<(bool Success, string Message)> UpdateAsync(
-        int id,
-        UpdateBookCopyDto dto)
+    public async Task<(bool Success, string Message)> UpdateAsync(int id, UpdateBookCopyDto dto)
     {
         var bookCopy = await _bookCopyRepository.GetByIdAsync(id);
 
@@ -132,7 +126,7 @@ public class BookCopyService : IBookCopyService
             CopyCode = bookCopy.CopyCode,
             Status = bookCopy.Status,
             CreatedAt = bookCopy.CreatedAt,
-            UpdatedAt = bookCopy.UpdatedAt
+            UpdatedAt = bookCopy.UpdatedAt,
         };
     }
 
@@ -143,7 +137,7 @@ public class BookCopyService : IBookCopyService
     {
         return string.Join(
             " ",
-            (value ?? string.Empty)
-                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            (value ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+        );
     }
 }

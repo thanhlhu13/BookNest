@@ -16,8 +16,7 @@ public static class AdminSeeder
     {
         using var scope = serviceProvider.CreateScope();
 
-        var userManager = scope.ServiceProvider
-            .GetRequiredService<UserManager<ApplicationUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
         var adminEmail = "admin@booknest.com";
         var adminUserName = "admin";
@@ -34,7 +33,7 @@ public static class AdminSeeder
                 UserName = adminUserName,
                 EmailConfirmed = true,
                 CreatedAt = DateTime.UtcNow,
-                IsActive = true
+                IsActive = true,
             };
 
             var result = await userManager.CreateAsync(admin, adminPassword);
@@ -48,9 +47,7 @@ public static class AdminSeeder
 
         if (!await userManager.IsInRoleAsync(admin, RoleConstants.Admin))
         {
-            var roleResult = await userManager.AddToRoleAsync(
-                admin,
-                RoleConstants.Admin);
+            var roleResult = await userManager.AddToRoleAsync(admin, RoleConstants.Admin);
 
             if (!roleResult.Succeeded)
             {

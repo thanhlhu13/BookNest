@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.Auth;
+﻿using BookNest.Application.DTOs.Auth;
 using BookNest.Domain.Constants;
 using BookNest.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -17,7 +16,8 @@ public class AccountController : Controller
 
     public AccountController(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager
+    )
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -50,11 +50,9 @@ public class AccountController : Controller
         return View();
     }
 
-
     /// <summary>
     /// Processes a new customer registration request.
     /// </summary>
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
@@ -69,9 +67,7 @@ public class AccountController : Controller
 
         if (existingEmail != null)
         {
-            ModelState.AddModelError(
-                nameof(model.Email),
-                "This email is already registered.");
+            ModelState.AddModelError(nameof(model.Email), "This email is already registered.");
 
             return View(model);
         }
@@ -81,9 +77,7 @@ public class AccountController : Controller
 
         if (existingUserName != null)
         {
-            ModelState.AddModelError(
-                nameof(model.UserName),
-                "This username is already taken.");
+            ModelState.AddModelError(nameof(model.UserName), "This username is already taken.");
 
             return View(model);
         }
@@ -96,7 +90,7 @@ public class AccountController : Controller
             UserName = model.UserName,
             Address = model.Address,
             CreatedAt = DateTime.UtcNow,
-            IsActive = true
+            IsActive = true,
         };
 
         // Create the user account with the provided password.
@@ -113,9 +107,7 @@ public class AccountController : Controller
         }
 
         // Assign the Customer role after successful user creation.
-        var roleResult = await _userManager.AddToRoleAsync(
-            user,
-            RoleConstants.Customer);
+        var roleResult = await _userManager.AddToRoleAsync(user, RoleConstants.Customer);
 
         if (!roleResult.Succeeded)
         {
@@ -130,12 +122,10 @@ public class AccountController : Controller
             return View(model);
         }
 
-        TempData["SuccessMessage"] =
-            "Registration successful. You can now log in.";
+        TempData["SuccessMessage"] = "Registration successful. You can now log in.";
 
         return RedirectToAction(nameof(Login));
     }
-
 
     /// <summary>
     /// Authenticates a user using email or username and password.
@@ -159,20 +149,18 @@ public class AccountController : Controller
 
         if (user == null)
         {
-            ModelState.AddModelError(
-                string.Empty,
-                "Invalid email/username or password.");
+            ModelState.AddModelError(string.Empty, "Invalid email/username or password.");
 
             return View(model);
         }
-
 
         // Check whether the account is active.
         if (!user.IsActive)
         {
             ModelState.AddModelError(
                 string.Empty,
-                "Your account has been disabled. Please contact support.");
+                "Your account has been disabled. Please contact support."
+            );
 
             return View(model);
         }
@@ -182,7 +170,8 @@ public class AccountController : Controller
             user,
             model.Password,
             model.RememberMe,
-            lockoutOnFailure: true);
+            lockoutOnFailure: true
+        );
 
         if (result.Succeeded)
         {
@@ -195,14 +184,13 @@ public class AccountController : Controller
         {
             ModelState.AddModelError(
                 string.Empty,
-                "Your account has been locked due to multiple failed login attempts.");
+                "Your account has been locked due to multiple failed login attempts."
+            );
 
             return View(model);
         }
 
-        ModelState.AddModelError(
-            string.Empty,
-            "Invalid email/username or password.");
+        ModelState.AddModelError(string.Empty, "Invalid email/username or password.");
 
         return View(model);
     }
@@ -220,6 +208,4 @@ public class AccountController : Controller
 
         return RedirectToAction("Index", "Home");
     }
-
-
 }

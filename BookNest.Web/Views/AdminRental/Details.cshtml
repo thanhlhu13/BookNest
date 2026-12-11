@@ -1,0 +1,343 @@
+﻿
+@using BookNest.Application.DTOs.Rental
+@using BookNest.Domain.Enums
+@model RentalDto
+
+@{
+    ViewData["Title"] = "Rental Details";
+
+    var availableStock = ViewBag.AvailableStock
+        as Dictionary<int, int>
+        ?? new Dictionary<int, int>();
+
+    var hasSufficientStock = Model.RequestItems.All(item =>
+        availableStock.TryGetValue(item.BookId, out var count)
+        && count >= item.Quantity);
+
+    var isDelivery = Model.DeliveryMethod == RentalDeliveryMethod.Delivery;
+    var isPickup = Model.DeliveryMethod == RentalDeliveryMethod.StorePickup;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Rental #@Model.Id</h2>
+            <p class="text-muted mb-0">Rental request details and processing.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to Rentals
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is not null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] is not null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Rental Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <strong>Status</strong>
+                            <div><span class="badge bg-primary">@Model.Status</span></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Delivery Method</strong>
+                            <div>@Model.DeliveryMethod</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Requested At</strong>
+                            <div>@Model.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Approved At</strong>
+                            <div>@(Model.ApprovedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Rental Started</strong>
+                            <div>@(Model.RentalStartedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Due Date</strong>
+                            <div>@(Model.DueDate?.ToLocalTime().ToString("dd/MM/yyyy") ?? "-")</div>
+                        </div>
+
+                        <div class="col-12">
+                            <strong>Delivery Address</strong>
+                            <div>@(Model.DeliveryAddress ?? "-")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Customer's Requested Books</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Status == RentalStatus.Pending)
+                    {
+                        @if (hasSufficientStock)
+                        {
+                            <div class="alert alert-success">
+                                All requested books have sufficient available stock.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-danger">
+                                <strong>Insufficient stock!</strong>
+                                Some requested books do not have enough available copies.
+                                Please check the inventory before approving.
+                            </div>
+                        }
+                    }
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Book</th>
+                                    <th>ISBN</th>
+                                    <th>Requested</th>
+                                    @if (Model.Status == RentalStatus.Pending)
+                                    {
+                                        <th>Available Stock</th>
+                                        <th>Stock Status</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.RequestItems)
+                                {
+                                    var hasStockInfo = availableStock.TryGetValue(item.BookId, out var availableCount);
+                                    var enoughStock = hasStockInfo && availableCount >= item.Quantity;
+
+                                    <tr>
+                                        <td>@item.BookTitle</td>
+                                        <td>@item.ISBN</td>
+                                        <td>@item.Quantity</td>
+
+                                        @if (Model.Status == RentalStatus.Pending)
+                                        {
+                                            <td>
+                                                @(hasStockInfo ? availableCount : 0)
+                                            </td>
+                                            <td>
+                                                @if (enoughStock)
+                                                {
+                                                    <span class="badge bg-success">Sufficient</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Insufficient</span>
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Allocated Physical Copies</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Book</th>
+                                    <th>Copy Code</th>
+                                    <th>Rental Fee</th>
+                                    <th>Deposit</th>
+                                    <th>Returned At</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Items.Any())
+                                {
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <tr>
+                                            <td>@item.BookTitle</td>
+                                            <td>@item.CopyCode</td>
+                                            <td>@item.RentalFee.ToString("N0") VND</td>
+                                            <td>@item.Deposit.ToString("N0") VND</td>
+                                            <td>
+                                                @(item.ReturnedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")
+                                            </td>
+                                            <td>
+                                                @if (Model.Status == RentalStatus.Active && item.ReturnedAt == null)
+                                                {
+                                                    <form asp-action="ReturnItem"
+                                                          method="post"
+                                                          onsubmit="return confirm('Confirm this book copy has been returned?');">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="rentalId" value="@Model.Id" />
+                                                        <input type="hidden" name="rentalItemId" value="@item.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-success">
+                                                            Confirm Return
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else if (item.ReturnedAt != null)
+                                                {
+                                                    <span class="badge bg-success">Returned</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            No physical copies have been allocated.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Admin Actions</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Status == RentalStatus.Pending)
+                    {
+                        <p class="text-muted">
+                            Review the requested books and available stock before approving.
+                        </p>
+
+                        @if (!hasSufficientStock)
+                        {
+                            <div class="alert alert-warning">
+                                Approval is unavailable because some books are out of stock
+                                or have insufficient copies.
+                            </div>
+                        }
+
+                        <form asp-action="Approve" method="post" class="mb-2"
+                              onsubmit="return confirm('Approve this rental request?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit"
+                                    class="btn btn-success w-100"
+                                    disabled="@(!hasSufficientStock)">
+                                Approve Request
+                            </button>
+                        </form>
+
+                        <form asp-action="Reject" method="post"
+                              onsubmit="return confirm('Reject this rental request?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-danger w-100">
+                                Reject Request
+                            </button>
+                        </form>
+                    }
+                    else if (Model.Status == RentalStatus.Approved)
+                    {
+                        if (isDelivery)
+                        {
+                            <p class="text-muted">
+                                The rental has been approved and copies are reserved.
+                            </p>
+
+                            <form asp-action="Ship" method="post"
+                                  onsubmit="return confirm('Mark this rental as shipped?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Mark as Shipped
+                                </button>
+                            </form>
+                        }
+                        else if (isPickup)
+                        {
+                            <p class="text-muted">
+                                Prepare the reserved copies for customer pickup.
+                            </p>
+
+                            <form asp-action="ReadyForPickup" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Ready for Pickup
+                                </button>
+                            </form>
+                        }
+                    }
+                    else if (Model.Status == RentalStatus.OutForDelivery ||
+                             Model.Status == RentalStatus.ReadyForPickup)
+                    {
+                        <p class="text-muted">
+                            Confirm that the books have been handed over to the customer.
+                            The 14-day rental period starts at this point.
+                        </p>
+
+                        <form asp-action="ConfirmHandover" method="post"
+                              onsubmit="return confirm('Confirm that all rental copies have been handed over?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-success w-100">
+                                Confirm Handover
+                            </button>
+                        </form>
+                    }
+                    else if (Model.Status == RentalStatus.Active)
+                    {
+                        <div class="alert alert-info mb-0">
+                            The rental is active. Confirm each physical copy's return
+                            in the Allocated Physical Copies table.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary mb-0">
+                            No further actions are available for this rental.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

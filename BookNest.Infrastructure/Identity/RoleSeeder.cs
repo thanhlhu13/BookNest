@@ -1,5 +1,4 @@
-﻿
-using BookNest.Domain.Constants;
+﻿using BookNest.Domain.Constants;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,14 +16,9 @@ public static class RoleSeeder
     {
         using var scope = serviceProvider.CreateScope();
 
-        var roleManager = scope.ServiceProvider
-            .GetRequiredService<RoleManager<IdentityRole>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-        string[] roles =
-        {
-            RoleConstants.Admin,
-            RoleConstants.Customer
-        };
+        string[] roles = { RoleConstants.Admin, RoleConstants.Customer };
 
         foreach (var role in roles)
         {

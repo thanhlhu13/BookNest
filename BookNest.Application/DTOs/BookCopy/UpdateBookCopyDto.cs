@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using BookNest.Domain.Enums;
 
 namespace BookNest.Application.DTOs.BookCopy;

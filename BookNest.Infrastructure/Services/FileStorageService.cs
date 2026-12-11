@@ -12,11 +12,7 @@ public class FileStorageService : IFileStorageService
 
     public FileStorageService(IHostEnvironment environment)
     {
-        _uploadDirectory = Path.Combine(
-            environment.ContentRootPath,
-            "wwwroot",
-            "images",
-            "books");
+        _uploadDirectory = Path.Combine(environment.ContentRootPath, "wwwroot", "images", "books");
     }
 
     /// <summary>
@@ -25,7 +21,8 @@ public class FileStorageService : IFileStorageService
     public async Task<string> UploadImageAsync(
         Stream fileStream,
         string fileName,
-        string contentType)
+        string contentType
+    )
     {
         var extension = Path.GetExtension(fileName).ToLowerInvariant();
 
@@ -38,7 +35,8 @@ public class FileStorageService : IFileStorageService
         await using var outputStream = new FileStream(
             filePath,
             FileMode.CreateNew,
-            FileAccess.Write);
+            FileAccess.Write
+        );
 
         await fileStream.CopyToAsync(outputStream);
 

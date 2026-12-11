@@ -1,0 +1,160 @@
+﻿
+@using BookNest.Application.DTOs.Rental
+@using BookNest.Domain.Enums
+@model RentalDto
+
+@{
+    ViewData["Title"] = "Rental Details";
+    var canCancel = Model.Status == RentalStatus.Pending;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Rental #@Model.Id</h2>
+        <a asp-action="MyRentals" class="btn btn-outline-secondary">
+            Back to My Rentals
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is not null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <strong>Status</strong>
+                    <div>
+                        <span class="badge bg-primary">@Model.Status</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <strong>Delivery Method</strong>
+                    <div>@Model.DeliveryMethod</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <strong>Requested At</strong>
+                    <div>@Model.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <strong>Approved At</strong>
+                    <div>@(Model.ApprovedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <strong>Rental Started</strong>
+                    <div>@(Model.RentalStartedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <strong>Due Date</strong>
+                    <div>@(Model.DueDate?.ToLocalTime().ToString("dd/MM/yyyy") ?? "-")</div>
+                </div>
+                <div class="col-12">
+                    <strong>Delivery Address</strong>
+                    <div>@(Model.DeliveryAddress ?? "-")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4>Requested Books</h4>
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Book</th>
+                    <th>ISBN</th>
+                    <th>Quantity</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.RequestItems)
+                {
+                    <tr>
+                        <td>@item.BookTitle</td>
+                        <td>@item.ISBN</td>
+                        <td>@item.Quantity</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h4 class="mt-4">Book Allocation</h4>
+
+    @if (Model.Status == RentalStatus.Pending)
+    {
+        <div class="alert alert-info">
+            <strong>Awaiting admin approval</strong>
+            <p class="mb-0">
+                The physical book copies will be assigned
+                after your rental request is approved.
+            </p>
+        </div>
+    }
+    else if (Model.Status == RentalStatus.Rejected)
+    {
+        <div class="alert alert-danger">
+            Your rental request was rejected.
+        </div>
+    }
+    else if (Model.Status == RentalStatus.Cancelled)
+    {
+        <div class="alert alert-secondary">
+            Your rental request was cancelled.
+        </div>
+    }
+    else if (Model.Items.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Copy Code</th>
+                        <th>Rental Fee</th>
+                        <th>Deposit</th>
+                        <th>Returned At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.BookTitle</td>
+                            <td>@item.CopyCode</td>
+                            <td>@item.RentalFee.ToString("N0") VND</td>
+                            <td>@item.Deposit.ToString("N0") VND</td>
+                            <td>
+                                @(item.ReturnedAt?.ToString("dd/MM/yyyy HH:mm") ?? "-")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            Book allocation information is not available yet.
+        </div>
+    }
+
+
+    @if (canCancel)
+    {
+        <form asp-action="Cancel"
+              asp-route-id="@Model.Id"
+              method="post"
+              onsubmit="return confirm('Are you sure you want to cancel this rental request?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">
+                Cancel Request
+            </button>
+        </form>
+    }
+</div>

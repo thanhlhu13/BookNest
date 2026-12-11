@@ -1,0 +1,277 @@
+﻿@model BookNest.Application.DTOs.Rental.CreateRentalDto
+@using BookNest.Domain.Enums
+@using BookNest.Application.DTOs.Book
+@using BookNest.Application.DTOs.Rental
+
+@{
+    ViewData["Title"] = "Rental Request";
+
+    var books = ViewBag.Books as IEnumerable<BookDto>
+        ?? Enumerable.Empty<BookDto>();
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="mb-2">Rental Request</h2>
+                    <p class="text-muted mb-4">
+                        Submit your book rental request.
+                    </p>
+
+                    <form asp-action="Create"
+                          asp-controller="Rental"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="DeliveryMethod"
+                                   class="form-label">
+                                Delivery Method
+                            </label>
+
+                            <select asp-for="DeliveryMethod"
+                                    class="form-select"
+                                    asp-items="Html.GetEnumSelectList<RentalDeliveryMethod>()">
+                            </select>
+
+                            <span asp-validation-for="DeliveryMethod"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4"
+                             id="deliveryAddressSection">
+
+                            <label asp-for="DeliveryAddress"
+                                   class="form-label">
+                                Delivery Address
+                            </label>
+
+                            <textarea asp-for="DeliveryAddress"
+                                      class="form-control"
+                                      rows="2"
+                                      placeholder="Enter your delivery address"></textarea>
+
+                            <span asp-validation-for="DeliveryAddress"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between
+                            align-items-center mb-3">
+                            <h5 class="mb-0">Books</h5>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary btn-sm"
+                                    id="addBookButton">
+                                + Add Book
+                            </button>
+                        </div>
+
+                        @if (!books.Any())
+                        {
+                            <div class="alert alert-warning">
+                                No available books found.
+                            </div>
+                        }
+
+                        <div id="bookItems">
+                            @{
+                                var existingItems = Model.Items?.ToList()
+                                    ?? new List<CreateRentalItemDto>();
+
+                                var itemCount = Math.Max(existingItems.Count, 1);
+                            }
+
+                            @for (var i = 0; i < itemCount; i++)
+                            {
+                                var item = i < existingItems.Count
+                                    ? existingItems[i]
+                                    : new CreateRentalItemDto { Quantity = 1 };
+
+                                <div class="row g-2 align-items-end book-item mb-3">
+                                    <div class="col-md-8">
+                                        <label class="form-label">
+                                            Book
+                                        </label>
+
+                                        <select name="Items[@i].BookId"
+                                                class="form-select"
+                                                required>
+                                            <option value="">
+                                                Select a book
+                                            </option>
+
+                                            @foreach (var book in books)
+                                            {
+                                                if (book.Id == item.BookId)
+                                                {
+                                                    <option value="@book.Id" selected>
+                                                        @book.Title (@book.ISBN)
+                                                    </option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@book.Id">
+                                                        @book.Title (@book.ISBN)
+                                                    </option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-label">
+                                            Quantity
+                                        </label>
+
+                                        <input type="number"
+                                               name="Items[@i].Quantity"
+                                               class="form-control"
+                                               value="@item.Quantity"
+                                               min="1"
+                                               max="10"
+                                               required />
+                                    </div>
+
+                                    <div class="col-md-1">
+                                        <button type="button"
+                                                class="btn btn-outline-danger remove-book"
+                                                title="Remove book">
+                                            &times;
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <template id="bookOptionsTemplate">
+                            <option value="">Select a book</option>
+                            @foreach (var book in books)
+                            {
+                                <option value="@book.Id">
+                                    @book.Title (@book.ISBN)
+                                </option>
+                            }
+                        </template>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Back
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    disabled="@(!books.Any())">
+                                Submit Rental Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const bookItems = document.getElementById("bookItems");
+        const addBookButton = document.getElementById("addBookButton");
+        const optionsTemplate = document.getElementById("bookOptionsTemplate");
+        const deliveryMethod = document.getElementById("DeliveryMethod");
+        const deliveryAddressSection =
+            document.getElementById("deliveryAddressSection");
+
+        function updateBookIndexes() {
+            const rows = bookItems.querySelectorAll(".book-item");
+
+            rows.forEach((row, index) => {
+                row.querySelector("select").name =
+                    `Items[${index}].BookId`;
+
+                row.querySelector("input").name =
+                    `Items[${index}].Quantity`;
+            });
+        }
+
+        function addBookRow() {
+            const row = document.createElement("div");
+
+            row.className =
+                "row g-2 align-items-end book-item mb-3";
+
+            row.innerHTML = `
+                <div class="col-md-8">
+                    <label class="form-label">Book</label>
+                    <select class="form-select" required>
+                        ${optionsTemplate.innerHTML}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Quantity</label>
+                    <input type="number"
+                           class="form-control"
+                           value="1"
+                           min="1"
+                           max="10"
+                           required />
+                </div>
+
+                <div class="col-md-1">
+                    <button type="button"
+                            class="btn btn-outline-danger remove-book"
+                            title="Remove book">
+                        &times;
+                    </button>
+                </div>
+            `;
+
+            bookItems.appendChild(row);
+            updateBookIndexes();
+        }
+
+        addBookButton.addEventListener("click", addBookRow);
+
+        bookItems.addEventListener("click", function (event) {
+            const button = event.target.closest(".remove-book");
+
+            if (!button) return;
+
+            const rows = bookItems.querySelectorAll(".book-item");
+
+            if (rows.length <= 1) {
+                rows[0].querySelector("select").value = "";
+                rows[0].querySelector("input").value = 1;
+                return;
+            }
+
+            button.closest(".book-item").remove();
+
+            updateBookIndexes();
+        });
+
+        function updateDeliveryAddress() {
+            const isDelivery = deliveryMethod.value === "1";
+
+            deliveryAddressSection.style.display =
+                isDelivery ? "" : "none";
+        }
+
+        deliveryMethod.addEventListener(
+            "change",
+            updateDeliveryAddress
+        );
+
+        updateDeliveryAddress();
+    </script>
+}

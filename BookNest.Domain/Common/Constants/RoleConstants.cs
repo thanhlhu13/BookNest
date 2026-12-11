@@ -1,5 +1,4 @@
-﻿
-namespace BookNest.Domain.Constants;
+﻿namespace BookNest.Domain.Constants;
 
 /// <summary>
 /// Defines application role names.

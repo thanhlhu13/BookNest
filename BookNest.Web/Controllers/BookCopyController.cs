@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.BookCopy;
+﻿using BookNest.Application.DTOs.BookCopy;
 using BookNest.Application.Interfaces;
 using BookNest.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +16,7 @@ public class BookCopyController : Controller
     private readonly IBookCopyService _bookCopyService;
     private readonly IBookService _bookService;
 
-    public BookCopyController(
-        IBookCopyService bookCopyService,
-        IBookService bookService)
+    public BookCopyController(IBookCopyService bookCopyService, IBookService bookService)
     {
         _bookCopyService = bookCopyService;
         _bookService = bookService;
@@ -79,11 +76,7 @@ public class BookCopyController : Controller
         if (bookCopy is null)
             return NotFound();
 
-        var dto = new UpdateBookCopyDto
-        {
-            CopyCode = bookCopy.CopyCode,
-            Status = bookCopy.Status
-        };
+        var dto = new UpdateBookCopyDto { CopyCode = bookCopy.CopyCode, Status = bookCopy.Status };
 
         return View(dto);
     }
@@ -113,8 +106,7 @@ public class BookCopyController : Controller
     {
         var result = await _bookCopyService.DeleteAsync(id);
 
-        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] =
-            result.Message;
+        TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] = result.Message;
 
         return RedirectToAction(nameof(Index));
     }
@@ -126,10 +118,6 @@ public class BookCopyController : Controller
     {
         var books = await _bookService.GetAllAsync();
 
-        ViewBag.Books = new SelectList(
-            books.Where(b => b.IsActive),
-            "Id",
-            "Title",
-            selectedBookId);
+        ViewBag.Books = new SelectList(books.Where(b => b.IsActive), "Id", "Title", selectedBookId);
     }
 }

@@ -1,5 +1,4 @@
-﻿
-using BookNest.Domain.Entities;
+﻿using BookNest.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -16,23 +15,16 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         builder.HasKey(c => c.Id);
 
-        builder.Property(c => c.Name)
-            .IsRequired()
-            .HasMaxLength(100);
+        builder.Property(c => c.Name).IsRequired().HasMaxLength(100);
 
-        builder.Property(c => c.Description)
-            .HasMaxLength(500);
+        builder.Property(c => c.Description).HasMaxLength(500);
 
-        builder.Property(c => c.IsActive)
-            .IsRequired()
-            .HasDefaultValue(true);
+        builder.Property(c => c.IsActive).IsRequired().HasDefaultValue(true);
 
-        builder.Property(c => c.CreatedAt)
-            .IsRequired();
+        builder.Property(c => c.CreatedAt).IsRequired();
 
         builder.Property(c => c.UpdatedAt);
 
-        builder.HasIndex(c => c.Name)
-            .IsUnique();
+        builder.HasIndex(c => c.Name).IsUnique();
     }
 }

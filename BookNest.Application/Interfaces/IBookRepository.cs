@@ -1,5 +1,4 @@
-﻿
-using BookNest.Application.DTOs.Book;
+﻿using BookNest.Application.DTOs.Book;
 using BookNest.Domain.Entities;
 
 namespace BookNest.Application.Interfaces;
@@ -26,8 +25,7 @@ public interface IBookRepository
     /// <summary>
     /// Retrieves books using search, filtering, sorting, and pagination.
     /// </summary>
-    Task<(IEnumerable<Book> Items, int TotalCount)> GetPagedAsync(
-        BookQueryDto query);
+    Task<(IEnumerable<Book> Items, int TotalCount)> GetPagedAsync(BookQueryDto query);
 
     /// <summary>
     /// Gets a book by ID, including soft-deleted books.

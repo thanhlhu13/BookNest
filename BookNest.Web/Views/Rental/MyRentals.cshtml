@@ -1,0 +1,122 @@
+﻿
+@using BookNest.Application.DTOs.Common
+@using BookNest.Application.DTOs.Rental
+@using BookNest.Domain.Enums
+@model PagedResultDto<RentalDto>
+
+@{
+    ViewData["Title"] = "My Rentals";
+    var query = ViewBag.Query as RentalQueryDto;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Rentals</h2>
+        <a asp-action="Index" class="btn btn-primary">
+            Browse Books
+        </a>
+    </div>
+
+    <form asp-action="MyRentals" method="get" class="row g-2 mb-4">
+        <div class="col-md-4">
+            <select name="Status" class="form-select">
+                <option value="">All statuses</option>
+                @foreach (var status in Enum.GetValues<RentalStatus>())
+                {
+                    <option value="@((int)status)"
+                            selected="@(query?.Status == status)">
+                        @status
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                Filter
+            </button>
+        </div>
+        <div class="col-md-2">
+            <a asp-action="MyRentals"
+               class="btn btn-outline-secondary w-100">
+                Clear
+            </a>
+        </div>
+    </form>
+
+    @if (Model.Items.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Rental ID</th>
+                        <th>Requested Date</th>
+                        <th>Delivery</th>
+                        <th>Status</th>
+                        <th>Due Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rental in Model.Items)
+                    {
+                        <tr>
+                            <td>#@rental.Id</td>
+                            <td>@rental.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@rental.DeliveryMethod</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @rental.Status
+                                </span>
+                            </td>
+                            <td>
+                                @(rental.DueDate?.ToLocalTime().ToString("dd/MM/yyyy") ?? "-")
+                            </td>
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@rental.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <span>
+                Page @Model.PageNumber of @Model.TotalPages
+            </span>
+
+            <div>
+                @if (Model.HasPreviousPage)
+                {
+                    <a asp-action="MyRentals"
+                       asp-route-PageNumber="@(Model.PageNumber - 1)"
+                       asp-route-Status="@query?.Status"
+                       class="btn btn-outline-primary">
+                        Previous
+                    </a>
+                }
+
+                @if (Model.HasNextPage)
+                {
+                    <a asp-action="MyRentals"
+                       asp-route-PageNumber="@(Model.PageNumber + 1)"
+                       asp-route-Status="@query?.Status"
+                       class="btn btn-outline-primary">
+                        Next
+                    </a>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            You have not submitted any rental requests yet.
+        </div>
+    }
+</div>
