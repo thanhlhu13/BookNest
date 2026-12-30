@@ -79,13 +79,35 @@
                             {
                                 <li class="nav-item">
                                     <a class="nav-link text-dark"
-                                       asp-controller="Customer"
-                                       asp-action="Index">@Localizer["MyDashboard"]</a>
+                                       asp-controller="Home"
+                                       asp-action="Index">
+                                        Browse Books
+                                    </a>
                                 </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark"
+                                       asp-controller="Cart"
+                                       asp-action="Index">
+                                        My Cart
+                                        @await Component.InvokeAsync("CartCount")
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark"
+                                       asp-controller="Customer"
+                                       asp-action="Index">
+                                        @Localizer["MyDashboard"]
+                                    </a>
+                                </li>
+
                                 <li class="nav-item">
                                     <a class="nav-link text-dark"
                                        asp-controller="Rental"
-                                       asp-action="MyRentals">My Rentals</a>
+                                       asp-action="MyRentals">
+                                        My Rentals
+                                    </a>
                                 </li>
                             }
 

@@ -1,5 +1,6 @@
 ﻿using BookNest.Application.Interfaces;
 using BookNest.Application.Services;
+using BookNest.Application.Services.Dashboard;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BookNest.Application;
@@ -15,6 +16,9 @@ public static class DependencyInjection
         services.AddScoped<IBookService, BookService>();
         services.AddScoped<IBookCopyService, BookCopyService>();
         services.AddScoped<IRentalService, RentalService>();
+        services.AddScoped<ICartService, CartService>();
+        services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+        services.AddScoped<IAdminCustomerService, AdminCustomerService>();
 
         return services;
     }

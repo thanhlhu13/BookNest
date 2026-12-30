@@ -1,0 +1,309 @@
+﻿@using BookNest.Application.DTOs.Dashboard
+@using BookNest.Domain.Enums
+@model AdminCustomerDetailsDto
+
+@{
+    ViewData["Title"] = "Customer Details";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Customer Details</h2>
+            <p class="text-muted mb-0">
+                View customer account information and rental history.
+            </p>
+        </div>
+
+        <a asp-controller="AdminCustomer"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Customers
+        </a>
+    </div>
+
+    <!-- Account Information -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Account Information</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Full Name</div>
+                <div class="col-md-9 fw-semibold">
+                    @(Model.FullName ?? "-")
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Username</div>
+                <div class="col-md-9">
+                    @(Model.UserName ?? "-")
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="row">
+                <div class="col-md-3 text-muted">Email</div>
+                <div class="col-md-9">
+                    @(Model.Email ?? "-")
+                </div>
+            </div>
+        </div>
+        <hr />
+
+        <div class="row">
+            <div class="col-md-3 text-muted">Account Status</div>
+            <div class="col-md-9">
+                @if (Model.IsLockedOut)
+                {
+                    <span class="badge bg-danger">Locked</span>
+                }
+                else
+                {
+                    <span class="badge bg-success">Active</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Management -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Account Management</h5>
+        </div>
+
+        <div class="card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Success"]
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["Error"]
+                </div>
+            }
+
+            @if (Model.IsLockedOut)
+            {
+                <p class="text-muted">
+                    This customer account is currently locked.
+                </p>
+
+                <form asp-controller="AdminCustomer"
+                      asp-action="Unlock"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-unlock me-1"></i>
+                        Unlock Account
+                    </button>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted">
+                    This customer account is currently active.
+                </p>
+
+                <form asp-controller="AdminCustomer"
+                      asp-action="Lock"
+                      method="post"
+                      onsubmit="return confirm('Are you sure you want to lock this customer account?');">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-lock me-1"></i>
+                        Lock Account
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+    
+    <!-- Rental Statistics -->
+    <div class="mb-4">
+        <h5 class="fw-bold mb-3">Rental Statistics</h5>
+
+        <div class="row g-3">
+            <div class="col-md-4 col-lg">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Total Rentals</p>
+                        <h3 class="fw-bold mb-0">
+                            @Model.TotalRentals
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Pending</p>
+                        <h3 class="fw-bold text-warning mb-0">
+                            @Model.PendingRentals
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Active</p>
+                        <h3 class="fw-bold text-primary mb-0">
+                            @Model.ActiveRentals
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Completed</p>
+                        <h3 class="fw-bold text-success mb-0">
+                            @Model.CompletedRentals
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Overdue</p>
+                        <h3 class="fw-bold text-danger mb-0">
+                            @Model.OverdueRentals
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rental History -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">Rental History</h5>
+
+            <span class="badge bg-primary">
+                @Model.RentalHistory.Count Rentals
+            </span>
+        </div>
+
+        <div class="card-body p-0">
+            @if (Model.RentalHistory.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Rental ID</th>
+                                <th>Requested Date</th>
+                                <th>Books</th>
+                                <th>Status</th>
+                                <th class="text-end pe-3">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var rental in Model.RentalHistory)
+                            {
+                                var statusClass = rental.Status switch
+                                {
+                                    RentalStatus.Pending => "bg-warning text-dark",
+                                    RentalStatus.Approved => "bg-info text-dark",
+                                    RentalStatus.ReadyForPickup => "bg-info text-dark",
+                                    RentalStatus.OutForDelivery => "bg-primary",
+                                    RentalStatus.Active => "bg-success",
+                                    RentalStatus.Completed => "bg-secondary",
+                                    RentalStatus.Rejected => "bg-danger",
+                                    RentalStatus.Cancelled => "bg-dark",
+                                    _ => "bg-secondary"
+                                };
+
+                                <tr>
+                                    <td class="ps-3 fw-semibold">
+                                        #@rental.Id
+                                    </td>
+
+                                    <td>
+                                        <div>
+                                            @rental.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy")
+                                        </div>
+                                        <small class="text-muted">
+                                            @rental.RequestedAt.ToLocalTime().ToString("HH:mm")
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        @if (rental.RequestItems.Any())
+                                        {
+                                            <ul class="mb-0 ps-3">
+                                                @foreach (var item in rental.RequestItems)
+                                                {
+                                                    <li>
+                                                        @item.BookTitle
+                                                        <span class="text-muted">
+                                                            (x@item.Quantity)
+                                                        </span>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No book information</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <span class="badge @statusClass">
+                                            @rental.Status
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end pe-3">
+                                        <a asp-controller="AdminRental"
+                                           asp-action="Details"
+                                           asp-route-id="@rental.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye me-1"></i>
+                                            Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-journal-x display-4 text-muted"></i>
+                    <h6 class="mt-3">No rental history</h6>
+                    <p class="text-muted mb-0">
+                        This customer has not made any rental requests.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

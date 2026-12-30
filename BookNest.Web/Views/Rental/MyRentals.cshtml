@@ -65,7 +65,22 @@
                             <td>@rental.RequestedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                             <td>@rental.DeliveryMethod</td>
                             <td>
-                                <span class="badge bg-secondary">
+                                @{
+                                    var statusClass = rental.Status switch
+                                    {
+                                        RentalStatus.Pending => "bg-warning text-dark",
+                                        RentalStatus.Approved => "bg-info text-dark",
+                                        RentalStatus.ReadyForPickup => "bg-primary",
+                                        RentalStatus.OutForDelivery => "bg-primary",
+                                        RentalStatus.Active => "bg-success",
+                                        RentalStatus.Completed => "bg-success",
+                                        RentalStatus.Rejected => "bg-danger",
+                                        RentalStatus.Cancelled => "bg-secondary",
+                                        _ => "bg-dark"
+                                    };
+                                }
+
+                                <span class="badge @statusClass">
                                     @rental.Status
                                 </span>
                             </td>

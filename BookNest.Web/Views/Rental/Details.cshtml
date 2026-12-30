@@ -54,7 +54,18 @@
                 </div>
                 <div class="col-12">
                     <strong>Delivery Address</strong>
-                    <div>@(Model.DeliveryAddress ?? "-")</div>
+                    <div class="mb-3">
+                        <strong>Delivery Address:</strong>
+
+                        @if (Model.DeliveryMethod == RentalDeliveryMethod.Delivery)
+                        {
+                            <span>@Model.DeliveryAddress</span>
+                        }
+                        else
+                        {
+                            <span>Pick up at BookNest Store</span>
+                        }
+                    </div>
                 </div>
             </div>
         </div>

@@ -5,6 +5,7 @@ using BookNest.Domain.Entities;
 using BookNest.Domain.Enums;
 using BookNest.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using BookNest.Application.DTOs.Dashboard;
 
 namespace BookNest.Infrastructure.Repositories;
 
@@ -337,5 +338,115 @@ public class RentalRepository : IRentalRepository
                 .ThenInclude(ri => ri.BookCopy)
                     .ThenInclude(bc => bc.Book)
             .FirstOrDefaultAsync(r => r.RentalItems.Any(ri => ri.Id == rentalItemId));
+    }
+
+    /// <summary>
+    /// Gets dashboard statistics and recent rentals for a customer.
+    /// </summary>
+    public async Task<CustomerDashboardDto> GetCustomerDashboardAsync(string userId)
+    {
+        var now = DateTime.UtcNow;
+
+        var rentalsQuery = _context.Rentals
+            .AsNoTracking()
+            .Where(r => r.UserId == userId);
+
+        var totalRentals = await rentalsQuery.CountAsync();
+
+        var pendingRentals = await rentalsQuery.CountAsync(
+            r => r.Status == RentalStatus.Pending
+        );
+
+        var activeRentals = await rentalsQuery.CountAsync(
+            r => r.Status == RentalStatus.Active
+        );
+
+        var completedRentals = await rentalsQuery.CountAsync(
+            r => r.Status == RentalStatus.Completed
+        );
+
+        var overdueRentals = await rentalsQuery.CountAsync(
+            r => r.Status == RentalStatus.Active
+                && r.DueDate.HasValue
+                && r.DueDate.Value < now
+        );
+
+        var recentRentals = await rentalsQuery
+            .OrderByDescending(r => r.RequestedAt)
+            .Take(5)
+            .Select(r => r.Id)
+            .ToListAsync();
+
+        var recentRentalDetails = await _context.Rentals
+            .AsNoTracking()
+            .Where(r => recentRentals.Contains(r.Id))
+            .Include(r => r.RentalRequestItems)
+                .ThenInclude(rri => rri.Book)
+            .Include(r => r.RentalItems)
+                .ThenInclude(ri => ri.BookCopy)
+                    .ThenInclude(bc => bc.Book)
+            .OrderByDescending(r => r.RequestedAt)
+            .ToListAsync();
+
+        return new CustomerDashboardDto
+        {
+            TotalRentals = totalRentals,
+            PendingRentals = pendingRentals,
+            ActiveRentals = activeRentals,
+            CompletedRentals = completedRentals,
+            OverdueRentals = overdueRentals,
+            RecentRentals = recentRentalDetails.Select(r => new RentalDto
+            {
+                Id = r.Id,
+                UserId = r.UserId,
+                DeliveryMethod = r.DeliveryMethod,
+                Status = r.Status,
+                DeliveryAddress = r.DeliveryAddress,
+                DeliveryFee = r.DeliveryFee,
+                RequestedAt = r.RequestedAt,
+                ApprovedAt = r.ApprovedAt,
+                RentalStartedAt = r.RentalStartedAt,
+                DueDate = r.DueDate,
+                ReturnedAt = r.ReturnedAt,
+                UpdatedAt = r.UpdatedAt,
+                TotalRentalFee = r.RentalItems.Sum(ri => ri.RentalFee),
+                TotalDeposit = r.RentalItems.Sum(ri => ri.Deposit),
+                RequestItems = r.RentalRequestItems.Select(rri => new RentalRequestItemDto
+                {
+                    Id = rri.Id,
+                    BookId = rri.BookId,
+                    BookTitle = rri.Book.Title,
+                    ISBN = rri.Book.ISBN,
+                    Quantity = rri.Quantity
+                }).ToList(),
+                Items = r.RentalItems.Select(ri => new RentalItemDto
+                {
+                    Id = ri.Id,
+                    BookCopyId = ri.BookCopyId,
+                    CopyCode = ri.BookCopy.CopyCode,
+                    BookTitle = ri.BookCopy.Book.Title,
+                    ISBN = ri.BookCopy.Book.ISBN,
+                    RentalFee = ri.RentalFee,
+                    Deposit = ri.Deposit,
+                    ReturnedAt = ri.ReturnedAt
+                }).ToList()
+            }).ToList()
+        };
+    }
+
+    /// <summary>
+    /// Gets a rental by ID and customer ID.
+    /// </summary>
+    public async Task<Rental?> GetByIdAndUserIdAsync(int rentalId, string userId)
+    {
+        return await _context.Rentals
+            .Include(x => x.RentalItems)
+                .ThenInclude(x => x.BookCopy)
+                    .ThenInclude(x => x.Book)
+            .Include(x => x.RentalRequestItems)
+                .ThenInclude(x => x.Book)
+            .FirstOrDefaultAsync(x =>
+                x.Id == rentalId &&
+                x.UserId == userId);
     }
 }

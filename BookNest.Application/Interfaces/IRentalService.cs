@@ -1,4 +1,5 @@
 ﻿using BookNest.Application.DTOs.Common;
+using BookNest.Application.DTOs.Dashboard;
 using BookNest.Application.DTOs.Rental;
 
 namespace BookNest.Application.Interfaces;
@@ -65,4 +66,11 @@ public interface IRentalService
     /// Cancels a pending rental request.
     /// </summary>
     Task<(bool Success, string Message)> CancelAsync(int id, string userId);
+
+    /// <summary>
+    /// Gets dashboard data for a customer.
+    /// </summary>
+    Task<CustomerDashboardDto> GetCustomerDashboardAsync(string userId);
+
+    Task<RentalDto?> GetByIdAndUserIdAsync(int rentalId, string userId);
 }

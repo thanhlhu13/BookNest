@@ -1,73 +1,85 @@
 ﻿
-using System.Security.Claims;
 using BookNest.Application.DTOs.Book;
 using BookNest.Application.DTOs.Rental;
 using BookNest.Application.Interfaces;
 using BookNest.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace BookNest.Web.Controllers;
 
 /// <summary>
 /// Handles rental requests and rental history for customers.
 /// </summary>
-[Authorize(Roles = RoleConstants.Customer)]
 public class RentalController : Controller
 {
     private readonly IRentalService _rentalService;
     private readonly IBookService _bookService;
+    private readonly ICartService _cartService;
 
     public RentalController(
         IRentalService rentalService,
-        IBookService bookService)
+        IBookService bookService,
+        ICartService cartService)
     {
         _rentalService = rentalService;
         _bookService = bookService;
+        _cartService = cartService;
     }
 
-    /// <summary>
-    /// Displays the available books for customers.
-    /// </summary>
-    [HttpGet]
-    public async Task<IActionResult> Index(BookQueryDto query)
-    {
-        var result = await _bookService.GetPagedAsync(query);
-
-        ViewBag.Query = query;
-
-        return View(result);
-    }
 
     /// <summary>
-    /// Displays the rental request form.
+    /// Displays the rental creation form using the customer's cart.
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        await LoadBooksAsync();
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        return View(new CreateRentalDto());
+        if (string.IsNullOrEmpty(userId))
+            return Challenge();
+
+        var cart = await _cartService.GetCartAsync(userId);
+
+        if (cart.Items == null || !cart.Items.Any())
+        {
+            TempData["ErrorMessage"] = "Your cart is empty.";
+            return RedirectToAction("Index", "Cart");
+        }
+
+        var dto = new CreateRentalDto
+        {
+            Items = cart.Items.Select(item => new CreateRentalItemDto
+            {
+                BookId = item.BookId,
+                Quantity = item.Quantity
+            }).ToList()
+        };
+
+        ViewBag.Cart = cart;
+
+        return View(dto);
     }
 
     /// <summary>
     /// Creates a new rental request.
     /// </summary>
+    [Authorize(Roles = RoleConstants.Customer)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateRentalDto dto)
     {
-        if (!ModelState.IsValid)
-        {
-            await LoadBooksAsync();
-            return View(dto);
-        }
-
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (string.IsNullOrWhiteSpace(userId))
-        {
+        if (string.IsNullOrEmpty(userId))
             return Challenge();
+
+        // Reload cart data for the view when validation fails.
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Cart = await _cartService.GetCartAsync(userId);
+            return View(dto);
         }
 
         var result = await _rentalService.CreateAsync(userId, dto);
@@ -76,21 +88,25 @@ public class RentalController : Controller
         {
             ModelState.AddModelError(string.Empty, result.Message);
 
-            await LoadBooksAsync();
+            // Keep the cart unchanged when rental creation fails.
+            ViewBag.Cart = await _cartService.GetCartAsync(userId);
 
             return View(dto);
         }
 
-        TempData["SuccessMessage"] = result.Message;
+        // Clear cart only after rental creation succeeds.
+        await _cartService.ClearCartAsync(userId);
 
-        return RedirectToAction(
-            nameof(Details),
-            new { id = result.RentalId });
+        TempData["SuccessMessage"] = "Rental request created successfully.";
+
+        return RedirectToAction("Details", new { id = result.RentalId });
     }
+
 
     /// <summary>
     /// Displays the rental history of the current customer.
     /// </summary>
+    [Authorize(Roles = RoleConstants.Customer)]
     [HttpGet]
     public async Task<IActionResult> MyRentals(RentalQueryDto query)
     {
@@ -111,24 +127,21 @@ public class RentalController : Controller
     }
 
     /// <summary>
-    /// Displays rental details belonging to the current customer.
+    /// Displays details of a rental belonging to the current customer.
     /// </summary>
+    [Authorize(Roles = RoleConstants.Customer)]
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        var rental = await _rentalService.GetByIdAsync(id);
-
-        if (rental is null)
-        {
-            return NotFound();
-        }
-
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (string.IsNullOrWhiteSpace(userId) || rental.UserId != userId)
-        {
-            return Forbid();
-        }
+        if (string.IsNullOrEmpty(userId))
+            return Challenge();
+
+        var rental = await _rentalService.GetByIdAndUserIdAsync(id, userId);
+
+        if (rental == null)
+            return NotFound();
 
         return View(rental);
     }
@@ -136,16 +149,23 @@ public class RentalController : Controller
     /// <summary>
     /// Cancels a pending rental request.
     /// </summary>
+    /// <summary>
+    /// Cancels a pending rental belonging to the current customer.
+    /// </summary>
     [HttpPost]
+    [Authorize(Roles = RoleConstants.Customer)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Cancel(int id)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (string.IsNullOrWhiteSpace(userId))
-        {
+        if (string.IsNullOrEmpty(userId))
             return Challenge();
-        }
+
+        var rental = await _rentalService.GetByIdAndUserIdAsync(id, userId);
+
+        if (rental == null)
+            return NotFound();
 
         var result = await _rentalService.CancelAsync(id, userId);
 

@@ -1,4 +1,5 @@
 ﻿using BookNest.Application.DTOs.Common;
+using BookNest.Application.DTOs.Dashboard;
 using BookNest.Application.DTOs.Rental;
 using BookNest.Application.Interfaces;
 using BookNest.Domain.Entities;
@@ -451,5 +452,36 @@ public class RentalService : IRentalService
             Items = rentalItems,
             RequestItems = requestItems,
         };
+    }
+
+    /// <summary>
+    /// Gets dashboard data for a customer.
+    /// </summary>
+    public async Task<CustomerDashboardDto> GetCustomerDashboardAsync(string userId)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new ArgumentException("Invalid customer information.", nameof(userId));
+
+        return await _rentalRepository.GetCustomerDashboardAsync(userId);
+    }
+
+    /// <summary>
+    /// Gets a rental belonging to a specific customer.
+    /// </summary>
+    public async Task<RentalDto?> GetByIdAndUserIdAsync(int rentalId, string userId)
+    {
+        if (rentalId <= 0 || string.IsNullOrWhiteSpace(userId))
+            return null;
+
+        var rental = await _rentalRepository
+            .GetByIdAndUserIdAsync(rentalId, userId);
+
+        if (rental == null)
+            return null;
+
+        var customer = await _rentalRepository
+            .GetCustomerByIdAsync(userId);
+
+        return MapToDto(rental, customer);
     }
 }

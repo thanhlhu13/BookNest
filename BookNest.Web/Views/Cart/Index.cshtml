@@ -1,0 +1,117 @@
+﻿
+@model BookNest.Application.DTOs.Cart.CartDto
+
+@{
+    ViewData["Title"] = "My Cart";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">My Cart</h2>
+            <p class="text-muted mb-0">Review the books you want to rent.</p>
+        </div>
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Continue Shopping
+        </a>
+    </div>
+
+    @if (Model.Items == null || !Model.Items.Any())
+    {
+        <div class="text-center py-5">
+            <h5>Your cart is empty</h5>
+            <p class="text-muted">Browse our catalog and add some books.</p>
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-primary">
+                Browse Books
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="row align-items-center py-3 border-bottom">
+                        <div class="col-md-2">
+                            <img src="@(string.IsNullOrWhiteSpace(item.CoverImageUrl)
+                                            ? "/images/nocover.png"
+                                            : item.CoverImageUrl)"
+                                 alt="@item.Title"
+                                 class="img-fluid rounded border"
+                                 style="width: 85px; height: 115px; object-fit: contain;" />
+                        </div>
+
+                        <div class="col-md-3">
+                            <h6 class="mb-1">@item.Title</h6>
+                            <small class="text-muted">
+                                Available copies: @item.AvailableCopies
+                            </small>
+                        </div>
+
+                        <div class="col-md-4">
+                            <form asp-action="UpdateQuantity"
+                                  method="post"
+                                  class="d-flex align-items-center gap-2">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="bookId"
+                                       value="@item.BookId" />
+
+                                <input type="number"
+                                       name="quantity"
+                                       value="@item.Quantity"
+                                       min="1"
+                                       class="form-control"
+                                       style="max-width: 90px;" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-primary">
+                                    Update
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="col-md-3 text-end">
+                            <form asp-action="Remove" method="post">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="bookId"
+                                       value="@item.BookId" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <form asp-action="Clear" method="post">
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="btn btn-outline-danger"
+                        onclick="return confirm('Clear your entire cart?');">
+                    Clear Cart
+                </button>
+            </form>
+
+            <a asp-controller="Rental"
+               asp-action="Create"
+               class="btn btn-primary btn-lg">
+                Proceed to Rental
+            </a>
+        </div>
+    }
+</div>

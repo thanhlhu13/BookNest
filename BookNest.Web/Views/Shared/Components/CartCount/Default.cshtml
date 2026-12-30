@@ -1,0 +1,13 @@
+﻿@{
+    int result = 0;
+    int.TryParse(Model?.ToString(), out result);
+
+    var count = result;
+}
+
+@if (count > 0)
+{
+    <span class="badge rounded-pill bg-danger ms-1">
+        @count
+    </span>
+}

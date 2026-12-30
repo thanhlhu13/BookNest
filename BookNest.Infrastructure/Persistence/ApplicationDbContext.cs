@@ -20,6 +20,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Rental> Rentals => Set<Rental>();
     public DbSet<RentalItem> RentalItems => Set<RentalItem>();
     public DbSet<RentalRequestItem> RentalRequestItems => Set<RentalRequestItem>();
+    public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

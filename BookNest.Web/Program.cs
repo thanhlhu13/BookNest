@@ -86,6 +86,12 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
         new QueryStringRequestCultureProvider(),
         new AcceptLanguageHeaderRequestCultureProvider()
     ];
+  
+});
+
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero;
 });
 
 var app = builder.Build();

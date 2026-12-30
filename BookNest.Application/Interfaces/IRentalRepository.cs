@@ -1,4 +1,5 @@
-﻿using BookNest.Application.DTOs.Rental;
+﻿using BookNest.Application.DTOs.Dashboard;
+using BookNest.Application.DTOs.Rental;
 using BookNest.Domain.Entities;
 
 namespace BookNest.Application.Interfaces;
@@ -61,4 +62,11 @@ public interface IRentalRepository
     /// Gets the rental containing an item for return processing.
     /// </summary>
     Task<Rental?> GetByRentalItemIdForReturnAsync(int rentalItemId);
+
+    /// <summary>
+    /// Gets dashboard statistics and recent rentals for a customer.
+    /// </summary>
+    Task<CustomerDashboardDto> GetCustomerDashboardAsync(string userId);
+
+    Task<Rental?> GetByIdAndUserIdAsync(int rentalId, string userId);
 }

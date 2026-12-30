@@ -1,4 +1,5 @@
 ﻿using BookNest.Application.Interfaces;
+using BookNest.Application.Interfaces.Repositories;
 using BookNest.Application.Services;
 using BookNest.Infrastructure.Persistence;
 using BookNest.Infrastructure.Repositories;
@@ -32,6 +33,9 @@ public static class DependencyInjection
         services.AddScoped<IBookCopyRepository, BookCopyRepository>();
         services.AddScoped<IFileStorageService, FileStorageService>();
         services.AddScoped<IRentalRepository, RentalRepository>();
+        services.AddScoped<ICartRepository, CartRepository>();
+        services.AddScoped<IAdminDashboardRepository, AdminDashboardRepository>();
+        services.AddScoped<IAdminCustomerRepository, AdminCustomerRepository>();
 
         return services;
     }
